@@ -1,0 +1,38 @@
+---
+- name: Instalar cowsay y htop en todos los servidores
+  hosts: servidores
+  become: yes
+
+  tasks:
+    - name: Actualizar cache de APT
+      apt:
+        update_cache: yes
+        cache_valid_time: 3600
+
+    - name: Instalar cowsay
+      apt:
+        name: cowsay
+        state: present
+      ignore_errors: yes
+
+    - name: Instalar htop
+      apt:
+        name: htop
+        state: present
+      ignore_errors: yes
+
+    - name: Verificar instalación de cowsay
+      command: which cowsay
+      register: cowsay_check
+      ignore_errors: yes
+
+    - name: Verificar instalación de htop
+      command: which htop
+      register: htop_check
+      ignore_errors: yes
+
+    - name: Mostrar resultados de instalación
+      debug:
+        msg: |
+          cowsay instalado: {{ cowsay_check.rc == 0 }}
+          htop instalado: {{ htop_check.rc == 0 }}

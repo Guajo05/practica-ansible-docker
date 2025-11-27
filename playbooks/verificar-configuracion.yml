@@ -1,0 +1,48 @@
+---
+- name: Verificar configuración de los servidores
+  hosts: servidores
+  become: yes
+
+  tasks:
+    - name: Verificar usuario itla
+      command: id itla
+      register: usuario_itla
+      changed_when: false
+
+    - name: Mostrar información del usuario itla
+      debug:
+        var: usuario_itla.stdout
+
+    - name: Verificar existencia de carpeta app
+      stat:
+        path: /home/itla/app
+      register: carpeta_app
+
+    - name: Mostrar estado de carpeta app
+      debug:
+        msg: "Carpeta app existe: {{ carpeta_app.stat.exists }}"
+
+    - name: Verificar contenido archivo hola.txt
+      command: cat /home/itla/app/hola.txt
+      register: contenido_archivo
+      changed_when: false
+
+    - name: Mostrar contenido del archivo
+      debug:
+        var: contenido_archivo.stdout
+
+    - name: Verificar instalación de cowsay
+      command: which cowsay
+      register: cowsay_instalado
+      changed_when: false
+
+    - name: Verificar instalación de htop
+      command: which htop
+      register: htop_instalado
+      changed_when: false
+
+    - name: Mostrar estado de las instalaciones
+      debug:
+        msg: |
+          Cowsay instalado: {{ cowsay_instalado.rc == 0 }}
+          Htop instalado: {{ htop_instalado.rc == 0 }}

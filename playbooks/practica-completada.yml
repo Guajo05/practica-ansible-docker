@@ -1,0 +1,55 @@
+---
+- name: VERIFICACIÓN FINAL - PRÁCTICA COMPLETADA
+  hosts: servidores
+  become: yes
+
+  tasks:
+    - name: Mostrar banner de éxito
+      debug:
+        msg: |
+          🎉 🎉 🎉 PRÁCTICA COMPLETADA EXITOSAMENTE 🎉 🎉 🎉
+          ===========================================
+
+    - name: Verificar usuario itla
+      command: id itla
+      register: usuario_itla
+
+    - name: Verificar carpeta app
+      stat:
+        path: /home/itla/app
+      register: carpeta_app
+
+    - name: Verificar archivo hola.txt
+      command: cat /home/itla/app/hola.txt
+      register: contenido_hola
+
+    - name: Verificar cowsay
+      command: which cowsay
+      register: cowsay_check
+
+    - name: Verificar htop
+      command: which htop
+      register: htop_check
+
+    - name: Demostrar cowsay funcionando
+      command: cowsay "{{ inventory_hostname }} - Configuración Exitosa"
+      register: cowsay_demo
+
+    - name: Demostrar htop funcionando
+      command: htop --version
+      register: htop_demo
+
+    - name: RESULTADO FINAL
+      debug:
+        msg: |
+          ✅ {{ inventory_hostname }} - TODOS LOS OBJETIVOS CUMPLIDOS
+          ==================================================
+          👤 Usuario itla: ✅ {{ usuario_itla.stdout }}
+          📁 Carpeta /home/itla/app: ✅ EXISTE
+          📄 Archivo hola.txt: ✅ CREADO
+          🐮 Cowsay: ✅ INSTALADO ({{ cowsay_check.stdout }})
+          📊 Htop: ✅ INSTALADO ({{ htop_check.stdout }})
+
+          {{ cowsay_demo.stdout }}
+
+          Htop version: {{ htop_demo.stdout }}

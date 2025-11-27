@@ -1,0 +1,76 @@
+---
+- name: Configurar automáticamente los 5 servidores Ubuntu
+  hosts: servidores
+  become: yes
+  gather_facts: yes
+
+  tasks:
+    - name: Actualizar cache de APT
+      apt:
+        update_cache: yes
+        cache_valid_time: 3600
+      register: apt_update
+
+    - name: Actualizar todos los paquetes del sistema
+      apt:
+        upgrade: dist
+        autoremove: yes
+        autoclean: yes
+      when: apt_update.changed
+
+    - name: Instalar paquetes básicos necesarios
+      apt:
+        name:
+          - curl
+          - wget
+          - vim
+          - git
+        state: present
+
+    - name: Crear usuario itla
+      user:
+        name: itla
+        comment: "Usuario ITLA"
+        shell: /bin/bash
+        groups: sudo
+        append: yes
+        password: "{{ 'itla123' | password_hash('sha512') }}"
+
+    - name: Crear directorio app en el home de itla
+      file:
+        path: /home/itla/app
+        state: directory
+        owner: itla
+        group: itla
+        mode: '0755'
+
+    - name: Crear archivo hola.txt en la carpeta app
+      copy:
+        content: |
+          ¡Hola Mundo desde Ansible!
+          Servidor: {{ inventory_hostname }}
+          Fecha: {{ ansible_date_time.iso8601 }}
+          Usuario: {{ ansible_user_id }}
+        dest: /home/itla/app/hola.txt
+        owner: itla
+        group: itla
+        mode: '0644'
+
+    - name: Instalar cowsay
+      apt:
+        name: cowsay
+        state: present
+
+    - name: Instalar htop
+      apt:
+        name: htop
+        state: present
+
+    - name: Mostrar mensaje de finalización
+      debug:
+        msg: |
+          ✅ Configuración completada en {{ inventory_hostname }}
+          📁 Carpeta app creada en /home/itla/app
+          📄 Archivo hola.txt creado
+          🐮 Cowsay instalado
+          📊 Htop instalado
